@@ -94,6 +94,19 @@ Item { // Notification item area
         }
     }
 
+    TapHandler {
+        acceptedButtons: Qt.LeftButton
+        onTapped: (eventPoint) => {
+            const position = eventPoint.position;
+            if (actionsFlickable.visible && actionsFlickable.contains(actionsFlickable.mapFromItem(root, position)))
+                return;
+            const bodyPosition = notificationBodyText.mapFromItem(root, position);
+            if (notificationBodyText.visible && notificationBodyText.linkAt(bodyPosition.x, bodyPosition.y))
+                return;
+            Notifications.activateNotification(root.notificationObject);
+        }
+    }
+
     NotificationAppIcon { // App icon
         id: notificationIcon
         opacity: (!onlyNotification && notificationObject.image != "" && expanded) ? 1 : 0
