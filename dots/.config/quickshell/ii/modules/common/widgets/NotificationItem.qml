@@ -12,6 +12,7 @@ import Quickshell.Services.Notifications
 Item { // Notification item area
     id: root
     property var notificationObject
+    required property bool fromSidebar
     property bool expanded: false
     property bool onlyNotification: false
     property real fontSize: Appearance.font.pixelSize.small
@@ -91,6 +92,19 @@ Item { // Notification item area
                 root.destroyWithAnimation(diffX < 0);
             else 
                 dragManager.resetDrag();
+        }
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.LeftButton
+        onTapped: (eventPoint) => {
+            const position = eventPoint.position;
+            if (actionsFlickable.visible && actionsFlickable.contains(actionsFlickable.mapFromItem(root, position)))
+                return;
+            const bodyPosition = notificationBodyText.mapFromItem(root, position);
+            if (notificationBodyText.visible && notificationBodyText.linkAt(bodyPosition.x, bodyPosition.y))
+                return;
+            Notifications.activateNotification(root.notificationObject, root.fromSidebar);
         }
     }
 

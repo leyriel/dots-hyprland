@@ -77,6 +77,7 @@ MouseArea {
                 objectProp: "notificationId"
             }
             delegate: WSingleNotification {
+                fromSidebar: true
                 id: singleNotif
                 required property int index
                 required property var modelData

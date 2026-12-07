@@ -93,6 +93,8 @@ MouseArea { // Notification group area
         onClicked: (mouse) => {
             if (mouse.button === Qt.MiddleButton) 
                 root.destroyWithAnimation();
+            else if (mouse.button === Qt.LeftButton && root.notificationCount === 1)
+                Notifications.activateNotification(root.notifications[0], !root.popup);
         }
 
         onDraggingChanged: () => {
@@ -244,6 +246,7 @@ MouseArea { // Notification group area
                         required property int index
                         required property var modelData
                         notificationObject: modelData
+                        fromSidebar: !root.popup
                         expanded: root.expanded
                         onlyNotification: (root.notificationCount === 1)
                         opacity: (!root.expanded && index == 1 && root.notificationCount > 2) ? 0.5 : 1

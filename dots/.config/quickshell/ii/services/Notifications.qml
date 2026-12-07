@@ -5,6 +5,7 @@ import qs.modules.common
 import qs
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
 
@@ -28,6 +29,7 @@ Singleton {
         property bool isTransient: notification?.hints.transient ?? false
         property string appIcon: notification?.appIcon ?? ""
         property string appName: notification?.appName ?? ""
+        property string desktopEntry: notification?.hints["desktop-entry"] ?? ""
         property string body: notification?.body ?? ""
         property string image: notification?.image ?? ""
         property string summary: notification?.summary ?? ""
@@ -48,6 +50,7 @@ Singleton {
             "actions": notif.actions,
             "appIcon": notif.appIcon,
             "appName": notif.appName,
+            "desktopEntry": notif.desktopEntry,
             "body": notif.body,
             "image": notif.image,
             "summary": notif.summary,
@@ -237,19 +240,39 @@ Singleton {
     }
 
     function attemptInvokeAction(id, notifIdentifier) {
-        console.log("[Notifications] Attempting to invoke action with identifier: " + notifIdentifier + " for notification ID: " + id);
-        const notifServerIndex = notifServer.trackedNotifications.values.findIndex((notif) => notif.id + root.idOffset === id);
-        console.log("Notification server index: " + notifServerIndex);
-        if (notifServerIndex !== -1) {
-            const notifServerNotif = notifServer.trackedNotifications.values[notifServerIndex];
-            const action = notifServerNotif.actions.find((action) => action.identifier === notifIdentifier);
-            // console.log("Action found: " + JSON.stringify(action));
-            action.invoke()
-        } 
-        else {
-            console.log("Notification not found in server: " + id)
-        }
+        const notification = root.list.find(notif => notif.notificationId === id);
+        const action = notification?.notification?.actions.find(action => action.identifier === notifIdentifier);
+        if (!action)
+            return false;
+        action.invoke();
         root.discardNotification(id);
+        return true;
+    }
+
+    function activateNotification(notification, fromSidebar) {
+        if (root.attemptInvokeAction(notification.notificationId, "default")) {
+            GlobalStates.sidebarRightOpen = false;
+            return;
+        }
+
+        const normalizeId = id => (id ?? "").trim().toLowerCase().replace(/\.desktop$/, "");
+        const appId = normalizeId(notification.desktopEntry) || normalizeId(notification.appName);
+        if (!appId)
+            return;
+
+        const window = HyprlandData.windowList.find(client =>
+            normalizeId(client.class) === appId ||
+            normalizeId(client.initialClass) === appId ||
+            normalizeId(DesktopEntries.byId(client.class)?.name) === appId
+        );
+        if (window) {
+            GlobalStates.sidebarRightOpen = false;
+            Hyprland.dispatch(`focuswindow address:${window.address}`);
+            if (fromSidebar)
+                root.discardNotification(notification.notificationId);
+            else
+                root.timeoutNotification(notification.notificationId);
+        }
     }
 
     function triggerListChange() {
@@ -275,6 +298,7 @@ Singleton {
                     "actions": [], // Notification actions are meaningless if they're not tracked by the server or the sender is dead
                     "appIcon": notif.appIcon,
                     "appName": notif.appName,
+                    "desktopEntry": notif.desktopEntry ?? "",
                     "body": notif.body,
                     "image": notif.image,
                     "summary": notif.summary,

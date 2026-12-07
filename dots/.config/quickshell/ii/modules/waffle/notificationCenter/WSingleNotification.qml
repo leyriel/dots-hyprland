@@ -13,6 +13,7 @@ MouseArea {
     id: root
 
     required property var notification
+    property bool fromSidebar: false
     property bool expanded: notification.actions.length > 0
     property string groupExpandControlMessage: ""
 
@@ -20,6 +21,7 @@ MouseArea {
 
     signal groupExpandToggle
     hoverEnabled: true
+    onClicked: Notifications.activateNotification(root.notification, root.fromSidebar)
 
     function dismiss() {
         Qt.callLater(() => {
@@ -179,6 +181,7 @@ MouseArea {
                 verticalPadding: 16
                 horizontalPadding: 12
                 text: modelData.text
+                onClicked: Notifications.attemptInvokeAction(root.notification.notificationId, modelData.identifier)
                 implicitHeight: actionButtonText.implicitHeight + verticalPadding * 2
                 contentItem: WText {
                     id: actionButtonText
