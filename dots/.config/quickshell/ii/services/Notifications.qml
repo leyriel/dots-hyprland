@@ -249,7 +249,7 @@ Singleton {
         return true;
     }
 
-    function activateNotification(notification) {
+    function activateNotification(notification, fromSidebar) {
         if (root.attemptInvokeAction(notification.notificationId, "default")) {
             GlobalStates.sidebarRightOpen = false;
             return;
@@ -268,7 +268,10 @@ Singleton {
         if (window) {
             GlobalStates.sidebarRightOpen = false;
             Hyprland.dispatch(`focuswindow address:${window.address}`);
-            root.timeoutNotification(notification.notificationId);
+            if (fromSidebar)
+                root.discardNotification(notification.notificationId);
+            else
+                root.timeoutNotification(notification.notificationId);
         }
     }
 
