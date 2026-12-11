@@ -8,6 +8,25 @@ ContentPage {
     forceWidth: true
 
     ContentSection {
+        icon: "text_fields"
+        title: Translation.tr("Text animation")
+
+        ConfigSwitch {
+            buttonIcon: "keyboard"
+            text: Translation.tr("Smooth typing")
+            checked: Config.options.appearance.smoothTyping
+            onCheckedChanged: Config.options.appearance.smoothTyping = checked
+        }
+
+        MaterialTextArea {
+            Layout.fillWidth: true
+            textFormat: TextEdit.PlainText
+            placeholderText: Translation.tr("Try typing here…")
+            Accessible.name: placeholderText
+        }
+    }
+
+    ContentSection {
         icon: "keyboard"
         title: Translation.tr("Cheat sheet")
 

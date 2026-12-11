@@ -314,6 +314,18 @@ Item { // Bar content region
                         iconSize: Appearance.font.pixelSize.larger
                         color: rightSidebarButton.colText
                     }
+                    Revealer {
+                        id: usbIndicatorRevealer
+                        reveal: Usb.enabled && Usb.indicatorEnabled && Usb.deviceCount > 0
+                        Layout.fillHeight: true
+                        Layout.leftMargin: reveal ? indicatorsRowLayout.realSpacing : 0
+                        Behavior on Layout.leftMargin {
+                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+                        }
+                        UsbIndicator {
+                            color: rightSidebarButton.colText
+                        }
+                    }
                 }
             }
 

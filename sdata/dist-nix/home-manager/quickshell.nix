@@ -1,9 +1,21 @@
 { pkgs, quickshell, 
 #nixGLWrap,
-... }:
+  useHostPam ? false,
+  ... }:
 let
   #qs = nixGLWrap quickshell.packages.x86_64-linux.default;
-  qs = quickshell.packages.x86_64-linux.default;
+  upstreamQs = quickshell.packages.x86_64-linux.default;
+  # Standalone Nix on Pop!_OS needs the host PAM parser, modules and unix_chkpwd.
+  pamShimSource = builtins.fetchTree {
+    type = "github";
+    owner = "Cu3PO42";
+    repo = "pam_shim";
+    rev = "b01fbf816165c41186bc9758b72d874e5d1aa502";
+    narHash = "sha256-BZBldTfFfnxWBIKL4Wak8h1WS0l2iSf3KByXTt5CjIQ=";
+  };
+  qs = if useHostPam then upstreamQs.override {
+    pam = pkgs.callPackage (pamShimSource.outPath + "/nix/default.nix") { };
+  } else upstreamQs;
 in pkgs.stdenv.mkDerivation {
   name = "illogical-impulse-quickshell-wrapper";
   meta = with pkgs.lib; {

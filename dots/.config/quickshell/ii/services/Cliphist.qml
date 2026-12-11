@@ -52,12 +52,8 @@ Singleton {
     }
 
     function copy(entry) {
-        if (root.cliphistBinary.includes("cliphist")) // Classic cliphist
-            Quickshell.execDetached(["bash", "-c", `printf '${StringUtils.shellSingleQuoteEscape(entry)}' | ${root.cliphistBinary} decode | wl-copy`]);
-        else { // Stash
-            const entryNumber = entry.split("\t")[0];
-            Quickshell.execDetached(["bash", "-c", `${root.cliphistBinary} decode ${entryNumber} | wl-copy`]);
-        }
+        const entryNumber = entry.split("\t")[0];
+        Quickshell.execDetached(["bash", "-c", '"$1" decode "$2" | wl-copy', "cliphist-copy", root.cliphistBinary, entryNumber]);
     }
 
     function paste(entry) {

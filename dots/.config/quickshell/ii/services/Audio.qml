@@ -115,25 +115,25 @@ Singleton {
     }
 
     function playSystemSound(soundName) {
-        const ogaPath = `/usr/share/sounds/${root.audioTheme}/stereo/${soundName}.oga`;
-        const oggPath = `/usr/share/sounds/${root.audioTheme}/stereo/${soundName}.ogg`;
+        const basePath = `/usr/share/sounds/${root.audioTheme}/stereo/${soundName}`;
 
-        // Try playing .oga first
-        let command = [
-            "ffplay",
-            "-nodisp",
-            "-autoexit",
-            ogaPath
-        ];
-        Quickshell.execDetached(command);
-
-        // Also try playing .ogg (ffplay will just fail silently if file doesn't exist)
-        command = [
-            "ffplay",
-            "-nodisp",
-            "-autoexit",
-            oggPath
-        ];
-        Quickshell.execDetached(command);
+        // Use whichever player is installed. Prefer PipeWire/PulseAudio
+        // native players, then fall back to ffplay/mpv.
+        Quickshell.execDetached([
+            "bash", "-c", `
+                sound="$1"
+                for extension in oga ogg; do
+                    file="$sound.$extension"
+                    [ -f "$file" ] || continue
+                    if command -v pw-play >/dev/null 2>&1; then exec pw-play "$file"; fi
+                    if command -v paplay >/dev/null 2>&1; then exec paplay "$file"; fi
+                    if command -v ffplay >/dev/null 2>&1; then exec ffplay -nodisp -autoexit -loglevel quiet "$file"; fi
+                    if command -v mpv >/dev/null 2>&1; then exec mpv --no-video --really-quiet "$file"; fi
+                    exit 0
+                done
+            `,
+            "play-system-sound",
+            basePath,
+        ]);
     }
 }

@@ -105,6 +105,7 @@ Singleton {
             }
 
             property JsonObject appearance: JsonObject {
+                property bool smoothTyping: true
                 property bool extraBackgroundTint: true
                 property int fakeScreenRounding: 2 // 0: None | 1: Always | 2: When not fullscreen
                 property JsonObject fonts: JsonObject {
@@ -467,6 +468,13 @@ Singleton {
                 property bool invertPinnedItems: true // Makes the below a whitelist for the tray and blacklist for the pinned area
                 property list<var> pinnedItems: [ "Fcitx" ]
                 property bool filterPassive: true
+            }
+
+            property JsonObject usb: JsonObject {
+                property bool enable: true
+                property bool sound: true
+                property bool notification: true
+                property bool indicator: true
             }
 
             property JsonObject musicRecognition: JsonObject {

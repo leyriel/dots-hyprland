@@ -68,6 +68,12 @@ Singleton {
             }
 
             property JsonObject sidebar: JsonObject {
+                property JsonObject work: JsonObject {
+                    property list<string> projects: ["~/dev/third-party/dots-hyprland", "~/dev", "~/Downloads"]
+                    property string notes: ""
+                    property string siyuanNotebook: ""
+                    property list<string> pinnedClipboard: []
+                }
                 property JsonObject bottomGroup: JsonObject {
                     property bool collapsed: false
                     property int tab: 0

@@ -32,6 +32,9 @@ Singleton {
             'install': 'deployed_code_update',
             'input': 'keyboard_alt',
             'preedit': 'keyboard_alt',
+            'usb': 'usb',
+            'storage': 'usb',
+            'stockage': 'usb',
             'startswith:file': 'folder_copy', // Declarative startsWith check
         };
 

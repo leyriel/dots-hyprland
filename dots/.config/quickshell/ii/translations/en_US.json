@@ -611,5 +611,14 @@
   "Use varying shapes for password characters": "Use varying shapes for password characters",
   "Battery full": "Battery full",
   "Pin": "Pin",
-  "Unpin": "Unpin"
+  "Unpin": "Unpin",
+  "Removable storage": "Removable storage",
+  "Enable removable storage detection": "Enable removable storage detection",
+  "Removable storage connected": "Removable storage connected",
+  "Removable storage disconnected": "Removable storage disconnected",
+  "Removable storage devices: %1": "Removable storage devices: %1",
+  "No removable storage connected": "No removable storage connected",
+  "Notification": "Notification",
+  "Sound": "Sound",
+  "Show indicator in bar": "Show indicator in bar"
 }

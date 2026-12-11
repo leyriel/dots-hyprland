@@ -17,6 +17,10 @@ Item {
     property bool animeEnabled: Config.options.policies.weeb !== 0
     property bool animeCloset: Config.options.policies.weeb === 2
     property var tabButtonList: [
+        {"icon": "workspaces", "name": Translation.tr("Windows")},
+        {"icon": "folder", "name": Translation.tr("Projects")},
+        {"icon": "edit_note", "name": Translation.tr("Notes")},
+        {"icon": "content_paste", "name": Translation.tr("Clipboard")},
         ...(root.aiChatEnabled ? [{"icon": "neurology", "name": Translation.tr("Intelligence")}] : []),
         ...(root.translatorEnabled ? [{"icon": "translate", "name": Translation.tr("Translator")}] : []),
         ...((root.animeEnabled && !root.animeCloset) ? [{"icon": "bookmark_heart", "name": Translation.tr("Anime")}] : [])
@@ -47,15 +51,50 @@ Item {
         }
         spacing: sidebarPadding
 
-        Toolbar {
-            visible: tabButtonList.length > 0
-            Layout.alignment: Qt.AlignHCenter
-            enableShadow: false
-            ToolbarTabBar {
-                id: tabBar
-                Layout.alignment: Qt.AlignHCenter
-                tabButtonList: root.tabButtonList
-                currentIndex: swipeView.currentIndex
+        ToolbarTabBar {
+            id: tabBar
+            Layout.fillWidth: true
+            implicitHeight: 50
+            tabButtonList: root.tabButtonList
+            currentIndex: swipeView.currentIndex
+
+            delegate: ToolbarTabButton {
+                id: tab
+                required property int index
+                required property var modelData
+                current: index === tabBar.currentIndex
+                materialSymbol: modelData.icon
+                implicitWidth: Math.min(96, (root.width - 2 * root.sidebarPadding + 4) / root.tabButtonList.length - 4)
+                implicitHeight: 48
+                horizontalPadding: 2
+                verticalPadding: 4
+                buttonRadius: Appearance.rounding.normal
+                Accessible.name: modelData.name
+                onClicked: tabBar.setCurrentIndex(index)
+
+                contentItem: ColumnLayout {
+                    spacing: 2
+                    MaterialSymbol {
+                        Layout.alignment: Qt.AlignHCenter
+                        iconSize: 20
+                        text: tab.materialSymbol
+                        color: tab.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colSubtext
+                    }
+                    StyledText {
+                        id: tabLabel
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        font.pixelSize: Math.min(11, Appearance.font.pixelSize.smaller)
+                        text: tab.modelData.name
+                        color: tab.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colSubtext
+                    }
+                }
+
+                StyledToolTip {
+                    extraVisibleCondition: tabLabel.truncated
+                    text: tab.modelData.name
+                }
             }
         }
 
@@ -66,10 +105,13 @@ Item {
             implicitHeight: swipeView.implicitHeight
             radius: Appearance.rounding.normal
             color: Appearance.colors.colLayer1
+            border.width: 1
+            border.color: Appearance.colors.colLayer0Border
 
             SwipeView { // Content pages
                 id: swipeView
                 anchors.fill: parent
+                anchors.margins: 1
                 spacing: 10
                 currentIndex: tabBar.currentIndex
 
@@ -84,14 +126,33 @@ Item {
                 }
 
                 contentChildren: [
+                    windows.createObject(),
+                    projects.createObject(),
+                    notes.createObject(),
+                    clipboard.createObject(),
                     ...(root.aiChatEnabled ? [aiChat.createObject()] : []),
                     ...(root.translatorEnabled ? [translator.createObject()] : []),
-                    ...((root.tabButtonList.length === 0 || (!root.aiChatEnabled && !root.translatorEnabled && root.animeCloset)) ? [placeholder.createObject()] : []),
                     ...(root.animeEnabled ? [anime.createObject()] : []),
                 ]
             }
         }
 
+        Component {
+            id: windows
+            OpenWindows {}
+        }
+        Component {
+            id: projects
+            FavoriteProjects {}
+        }
+        Component {
+            id: notes
+            SidebarNotes {}
+        }
+        Component {
+            id: clipboard
+            SidebarClipboard {}
+        }
         Component {
             id: aiChat
             AiChat {}
@@ -103,16 +164,6 @@ Item {
         Component {
             id: anime
             Anime {}
-        }
-        Component {
-            id: placeholder
-            Item {
-                StyledText {
-                    anchors.centerIn: parent
-                    text: root.animeCloset ? Translation.tr("Nothing") : Translation.tr("Enjoy your empty sidebar...")
-                    color: Appearance.colors.colSubtext
-                }
-            }
         }
     }
 }

@@ -22,6 +22,9 @@ ShellRoot {
     // Stuff for every panel family
     ReloadPopup {}
 
+    // Keep the removable storage watcher alive even when the bar isn't loaded
+    property var usbWatcher: Usb
+
     Component.onCompleted: {
         MaterialThemeLoader.reapplyTheme()
         Hyprsunset.load()

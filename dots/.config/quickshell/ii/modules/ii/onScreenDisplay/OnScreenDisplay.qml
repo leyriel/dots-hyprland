@@ -73,6 +73,7 @@ Scope {
                 return;
             root.currentIndicator = "volume";
             root.triggerOsd();
+            Audio.playSystemSound("audio-volume-change");
         }
         function onMutedChanged() {
             if (!Audio.ready)

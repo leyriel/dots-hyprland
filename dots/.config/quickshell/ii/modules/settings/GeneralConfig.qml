@@ -287,6 +287,49 @@ ContentPage {
     }
 
     ContentSection {
+        icon: "usb"
+        title: Translation.tr("Removable storage")
+
+        ConfigSwitch {
+            buttonIcon: "usb"
+            text: Translation.tr("Enable removable storage detection")
+            checked: Config.options.usb.enable
+            onCheckedChanged: {
+                Config.options.usb.enable = checked;
+            }
+        }
+        ConfigRow {
+            enabled: Config.options.usb.enable
+            uniform: true
+            ConfigSwitch {
+                buttonIcon: "notifications"
+                text: Translation.tr("Notification")
+                checked: Config.options.usb.notification
+                onCheckedChanged: {
+                    Config.options.usb.notification = checked;
+                }
+            }
+            ConfigSwitch {
+                buttonIcon: "notification_sound"
+                text: Translation.tr("Sound")
+                checked: Config.options.usb.sound
+                onCheckedChanged: {
+                    Config.options.usb.sound = checked;
+                }
+            }
+        }
+        ConfigSwitch {
+            enabled: Config.options.usb.enable
+            buttonIcon: "usb"
+            text: Translation.tr("Show indicator in bar")
+            checked: Config.options.usb.indicator
+            onCheckedChanged: {
+                Config.options.usb.indicator = checked;
+            }
+        }
+    }
+
+    ContentSection {
         icon: "nest_clock_farsight_analog"
         title: Translation.tr("Time")
 

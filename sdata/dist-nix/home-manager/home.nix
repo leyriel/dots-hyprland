@@ -3,7 +3,6 @@
 quickshell, home_attrs, ... }:
 {
   programs.home-manager.enable = true;
-
   # Necessary for non-NixOS to handle GPU (since home-manager version 25.11)
   targets.genericLinux.enable = true;
   #nixGL.packages = nixgl.packages;
@@ -37,6 +36,7 @@ quickshell, home_attrs, ... }:
   };
 
   home = {
+    enableNixpkgsReleaseCheck = false;
     packages = with pkgs; [
       ##### Sure #####
       ## Basic cli tool
@@ -92,7 +92,7 @@ quickshell, home_attrs, ... }:
       adw-gtk3 #adw-gtk-theme-git
       kdePackages.breeze kdePackages.breeze-icons #breeze
       #breeze-plus (TODO: Not available as nixpkg)
-      darkly darkly-qt5 #darkly-bin
+      darkly #darkly-bin
       eza #eza
       #fish (Currently install via system PM; TODO: should install via nix in future when authentication problem fixed)
       fontconfig #fontconfig
